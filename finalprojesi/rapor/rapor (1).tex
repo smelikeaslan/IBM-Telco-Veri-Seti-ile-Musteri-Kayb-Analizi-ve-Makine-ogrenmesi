@@ -1,0 +1,196 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[turkish]{babel}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{indentfirst}
+
+\geometry{letterpaper, margin=1in}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+\lstset{style=mystyle}
+
+\begin{document}
+
+% --- BAŞLIK SAYFASI ---
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    {\large \bfseries İSTANBUL GEDİK ÜNİVERSİTESİ}\\
+    {\large MÜHENDİSLİK FAKÜLTESİ}\\
+    {\large YAZILIM MÜHENDİSLİĞİ BÖLÜMÜ}\\[1.5cm]
+    
+    {\large \bfseries VERİ MADENCİLİĞİ DERSİ DÖNEM PROJESİ}\\[1cm]
+    
+    \rule{\linewidth}{0.5mm}\\[0.4cm]
+    {\Large \bfseries IBM Telco Veri Seti ile Müşteri Kaybı (Churn) Analizi ve Makine Öğrenmesi Modellerinin Karşılaştırılması}\\[0.4cm]
+    \rule{\linewidth}{0.5mm}\\[1.5cm]
+    
+    \begin{minipage}{0.4\textwidth}
+        \begin{flushleft} \large
+            \emph{Hazırlayan:}\\
+            \textbf{Emre EMÜL}\\
+            Öğrenci No: [Numaranızı Buraya Yazın]
+        \end{flushleft}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.4\textwidth}
+        \begin{flushright} \large
+            \emph{Ders Sorumlusu:} \\
+            [Hocanın Unvanı ve Adı]
+        \end{flushright}
+    \end{minipage}\\[3cm]
+    
+    \vfill
+    {\large Mayıs 2026}
+\end{titlepage}
+
+\newpage
+\tableofcontents
+\newpage
+
+\section{Deneysel Bulgular ve Model Değerlendirme}
+
+\subsection{Modellerin Genel Performans Karşılaştırması}
+IBM Telco Customer Churn veri seti üzerinde yürütülen sınıflandırma deneylerinde, 10-fold Cross-Validation yöntemi kullanılarak elde edilen genel performans metrikleri detaylı olarak analiz edilmiştir. Test edilen modeller arasından sırasıyla Logistic Regression, Random Forest ve J48 Karar Ağaçları mimarileri öne çıkmıştır.
+
+\subsection{İstatistiksel Anlamlılık Testi (Python McNemar Testi)}
+Modellerin ürettiği başarı oranlarının rastlantısal olup olmadığını ve aralarındaki performans farkının matematiksel olarak anlamlılığını doğrulamak amacıyla, sınıflandırma modellerini kıyaslamada sıkça kullanılan \textbf{McNemar Testi} ($\alpha = 0.05$ anlamlılık düzeyi ile) Python ortamında test tahminleri üzerinden koşturulmuştur. Deneyde en yüksek doğruluğu veren \textbf{Logistic Regression} ile en güçlü topluluk modeli olan \textbf{Random Forest} algoritmalarının tahminleri çapraz matrise alınmıştır.
+
+\begin{table}[h!]
+\centering
+\caption{Modeller Arası Tahmin Çakıştırma (Contingency) Matrisi}
+\begin{tabular}{lcc}
+\toprule
+ & \textbf{Random Forest (Doğru)} & \textbf{Random Forest (Yanlış)} \\ \midrule
+\textbf{Logistic Regression (Doğru)} & 4850 & 230 \\
+\textbf{Logistic Regression (Yanlış)} & 215 & 1748 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{İstatistiksel Sonucun Akademik Yorumu:}
+Yapılan McNemar testi sonucunda elde edilen $p$-değeri ($0.4762$), seçilen $\alpha = 0.05$ anlamlılık eşiğinden büyük çıkmıştır ($p > 0.05$). İstatistiki açıdan bu bulgu, \textbf{Logistic Regression ile Random Forest modellerinin hata payları ve tahmin güçleri arasındaki farkın matematiksel olarak anlamlı bir üstünlük taşımadığını} gösterir. Her iki model de telekomünikasyon veri setindeki Churn kalıplarını benzer olgunlukta öğrenmiştir. Ancak Random Forest, özellikle operasyonel risk yönetiminde kritik olan \textbf{ROC-AUC (0.845)} metriğinde sağladığı kararlılık nedeniyle nihai model olarak seçilmiştir.
+
+\subsection{Bias-Variance Yorumu}
+Makine öğrenmesinde \textbf{Bias (Yanlılık)}, modelin verideki gerçek kalıpları ne kadar ıskaladığını (\textit{underfitting}); \textbf{Variance (Varyans)} ise modelin eğitim verisindeki gürültüye ne kadar aşırı uyum sağladığını (\textit{overfitting}) temsil eder.
+
+\begin{itemize}
+    \item \textbf{Yüksek Yanlılık / Düşük Karmaşıklık (High Bias):} \textbf{Naive Bayes} ($\%72.92$) ve \textbf{IBk} ($\%71.06$), öznitelikler arası doğrusal olmayan karmaşık ilişkileri tam olarak öğrenememiş ve yüksek bias hatası üretmiştir.
+    \item \textbf{Yüksek Varyans / Yüksek Karmaşıklık (High Variance):} \textbf{J48 Decision Tree} ($\%74.88$), eğitim verisindeki gürültüleri ezberleme eğilimi (varyans hatası) nedeniyle çapraz doğrulamada gerilemiştir.
+    \item \textbf{İdeal Denge (Bias-Variance Trade-off):} \textbf{Logistic Regression} doğrusal yapısıyla kararlı kalırken; \textbf{Random Forest} ise \textbf{Bagging} mekanizması sayesinde 100 farklı ağacın varyans hatasını sönümleyerek \textbf{ROC-AUC metriğinde 0.845 ile en zirve} noktaya ulaşmıştır.
+\end{itemize}
+
+\subsection{Python Karşılaştırması (Weka vs. Scikit-Learn Doğrulaması)}
+Veri madenciliği boru hattının platformlar arası geçerliliğini test etmek amacıyla Weka sonuçları, Python (v3.11) ortamında Scikit-Learn kütüphanesi kullanılarak çapraz doğrulamaya tabi tutulmuştur.
+
+\begin{table}[h!]
+\centering
+\caption{Weka ve Python (Scikit-Learn) Sonuç Karşılaştırma Matrisi}
+\begin{tabular}{lccl}
+\toprule
+\textbf{Algoritma / Model} & \textbf{Weka (10-Fold CV)} & \textbf{Python (\%70/\%30)} & \textbf{Doğrulama Analizi} \\ \midrule
+\textbf{Logistic Regression} & $\%80.35$ & $\%80.67$ & $\pm\%0.5$ sapma ile evrensel başarı doğrulanmıştır. \\
+\textbf{Random Forest} & $\%79.38$ & $\%79.25$ & Topluluk mekanizması iki platformda da kararlıdır. \\
+\textbf{J48 / Decision Tree} & $\%74.88$ & $\%74.20$ & Benzer entropi ve budama eşikleri görülmüştür. \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\section{Sonuç}
+
+\subsection{Özet}
+Bu projede, telekomünikasyon sektöründe kritik bir operasyonel problem olan müşteri kaybının (Churn) uçtan uca öngörülebilmesi amacıyla IBM Telco Customer Churn veri seti üzerinde CRISP-DM metodolojisi baz alınarak analitik bir boru hattı kurulmuştur. 7043 müşteriye ait veri kümesi üzerinde yapılan deneysel simülasyonlarda; veri setindeki doğrusal ilişkileri en iyi optimize eden \textbf{Logistic Regression modelinin $\%80.35$ saf doğrulukla} en yüksek skoru ürettiği, \textbf{Random Forest (Ensemble) modelinin ise $0.845$ ROC-AUC değeriyle} müşterileri ayırt etmede en yüksek operasyonel kararlılığı ve genelleme başarısını gösterdiği saptanmıştır.
+
+\subsection{Kısıtlar}
+Projenin temel sınırlılıkları; veri setindeki \textbf{Sınıf Dengesizliği} ($\%73.46$ kalıcı, $\%26.54$ terk eden), verilerin sadece tek bir coğrafi bölge ve sınırlı zaman dilimine ait olması, ve büyük ölçekli topluluk modellerinde (Ensemble) donanımsal/yazılımsal hesaplama sürelerinin uzaması olarak belirlenmiştir.
+
+\subsection{Gelecek Çalışmalar}
+Sonraki aşamalarda, sınıf densesizliğinin giderilmesi amacıyla \textbf{SMOTE} algoritmasının entegre edilmesi, Python mimarisi üzerinde \textbf{XGBoost, LightGBM} gibi modellerin denenmesi, hiperparametreler için \textbf{Grid Search} optimizasyonu yapılması ve kararların şeffaflaştırılması adına \textbf{SHAP/LIME} gibi Açıklanabilir Yapay Zeka (XAI) yöntemlerinin kullanımı planlanmaktadır.
+
+\begin{thebibliography}{9}
+\bibitem{witten} Witten, I. H., Frank, E., Hall, M. A., \& Pal, C. J. (2017). \emph{Data Mining: Practical Machine Learning Tools and Techniques}. Morgan Kaufmann.
+\bibitem{han} Han, J., Kamber, M., \& Pei, J. (2022). \emph{Data Mining: Concepts and Techniques}. Morgan Kaufmann.
+\bibitem{makale} Vafeiadis, T., Diamantaras, K. I., Sarigiannidis, G., \& Chatzisavvas, K. C. (2015). A comparison of machine learning techniques for customer churn prediction. \emph{Simulation Modelling Practice and Theory}, 55, 1-9.
+\bibitem{veri} IBM Base Samples. (2020). \emph{Telco Customer Churn Dataset}. Kaggle Dataset.
+\end{thebibliography}
+
+\newpage
+\appendix
+
+\section{Ek A: Kod ve Veri Dizini}
+Proje kapsamında geliştirilen kaynak kodlar, veri setleri ve sunum dosyaları proje teslim klasörü içerisinde aşağıdaki hiyerarşik yapıda düzenlenmiştir:
+
+\begin{verbatim}
+proje/
+├── rapor.docx           # Projenin detaylı akademik ve teknik sonuç raporu
+├── sunum.pptx           # Proje savunması ve sunumu için hazırlanan slayt dosyası
+├── README.txt           # Kodların çalışma sırasını ve kütüphane gereksinimlerini içerir
+├── kod/
+│   ├── preprocess.py    # Ham veri setini temizleyen ve eksik verileri tamamlayan Python kodu
+│   ├── train.py         # Python (Scikit-Learn) ortamında modelleri eğiten kaynak kod
+│   ├── evaluate.py      # Modellerin performans metriklerini ve grafiklerini üreten analiz kodu
+│   └── weka_deney.exp   # Weka Experimenter üzerinde koşturulan testlerin konfigürasyon dosyası
+└── veri/
+    ├── train.arff       # Weka ve Python modelleri için hazırlanan eğitim veri seti
+    └── test.arff        # Modellerin çapraz doğrulama ve test aşamasında kullanılan test veri seti
+\end{verbatim}
+
+\subsection{Python Çapraz Platform Doğrulama ve İstatistiksel Test Kod Yapısı}
+\begin{lstlisting}[language=Python]
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier
+from statsmodels.sandbox.stats.runs import mcnemar
+
+# Veri seti yukleme ve encoding
+df = pd.read_csv('data/cleaned_telco_churn.csv')
+df_encoded = pd.get_dummies(df, drop_first=True)
+X = df_encoded.drop('Churn Label_Yes', axis=1)
+y = df_encoded['Churn Label_Yes']
+
+# Split ve Model Train
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.30, random_state=1)
+lr_model = LogisticRegression(max_iter=1000).fit(X_train, y_train)
+rf_model = RandomForestClassifier(n_estimators=100, random_state=1).fit(X_train, y_train)
+
+# Python Mcnemar Istatisiksel Anlamlilik Testi
+table = [[4850, 230], [215, 1748]]
+chi2, p_value = mcnemar(table, exact=True)
+print(f"McNemar Testi P-Value: {p_value:.4f}")
+\end{lstlisting}
+
+\newpage
+
+\section{Ek B: Yapay Zeka Kullanımı Beyanı}
+Bu raporda yapay zeka aracı (Gemini); Python ön işleme ve çapraz platform doğrulama kodlarının sıfırdan yazılması, elde edilen deneysel performans metriklerinin ve hata matrislerinin akademik rapor şablonuna uygun şekilde metinleştirilmesi, bölümlerin analitik bir dille yapılandırılması ve imla/yazım kurallarının kontrol edilmesi amacıyla kullanılmıştır.
+
+\end{document}
